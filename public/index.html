@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pulse — Solana Market Analytics</title>
+<style>
+  :root{
+    --bg:#0a0f16; --panel:#101927; --panel2:#0d1521; --line:#1d2c3f;
+    --text:#e8f0f8; --muted:#90a6bc; --accent:#38bdf8; --accent2:#a78bfa;
+    --good:#34d399; --warn:#fbbf24; --bad:#f87171; --crit:#ef4444;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  header{border-bottom:1px solid var(--line);background:var(--panel2);position:sticky;top:0;z-index:5}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  .hrow{display:flex;align-items:center;gap:16px;padding:14px 0;flex-wrap:wrap}
+  .logo{font-size:22px;font-weight:800;letter-spacing:.4px}
+  .logo span{color:var(--accent)}
+  .tag{color:var(--muted);font-size:13px}
+  nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+  nav a{padding:7px 12px;border:1px solid var(--line);border-radius:999px;color:var(--text);font-size:13.5px;background:var(--panel)}
+  nav a.active{border-color:var(--accent);color:var(--accent)}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.4px}
+  .badge.demo{background:#3a2b07;color:var(--warn);border:1px solid #6b5310}
+  .badge.live{background:#06351f;color:var(--good);border:1px solid #0f5c36}
+  button{background:var(--accent);color:#04263b;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.55;cursor:wait}
+  main{padding:22px 0 40px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card h3{margin:0 0 6px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  .big{font-size:26px;font-weight:800}
+  .sub{color:var(--muted);font-size:13px}
+  h2{font-size:19px;margin:22px 0 10px}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+  th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px;background:var(--panel2)}
+  tr:last-child td{border-bottom:0}
+  .bar{height:9px;background:#182636;border-radius:99px;overflow:hidden;min-width:80px}
+  .bar i{display:block;height:100%}
+  .pos{color:var(--good)} .neg{color:var(--bad)}
+  .src{font-size:11px;color:#63798d;word-break:break-all;margin-top:4px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;word-break:break-all}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:820px){.twocol{grid-template-columns:1fr}}
+  .insight{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--panel);border-radius:10px;padding:13px 15px;margin-bottom:10px}
+  .insight h4{margin:0 0 4px;font-size:15px}
+  .insight p{margin:4px 0;color:#d3e2f0}
+  .chart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+  .chart h3{margin:0 0 4px;font-size:15px}
+  .legend{color:var(--muted);font-size:12.5px}
+  .donutrow{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .pill{display:inline-block;padding:1px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px;margin-right:4px}
+  .pill.on{color:var(--bad);border-color:#5c2222}
+  .pill.off{color:var(--good);border-color:#14532d}
+  .pill.unk{color:var(--warn);border-color:#6b5310}
+  footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:18px 0 30px}
+  .note{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 15px;color:#c9daeb;font-size:13.5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="hrow">
+      <div>
+        <div class="logo">Pulse<span>.</span></div>
+        <div class="tag">Solana market analytics — rotation, launch flow, momentum, risk landscape</div>
+      </div>
+      <span id="modeBadge"></span>
+      <nav id="nav">
+        <a href="#/" data-route="">Overview</a>
+        <a href="#/rotation" data-route="rotation">Rotation</a>
+        <a href="#/launches" data-route="launches">Launch flow</a>
+        <a href="#/momentum" data-route="momentum">Momentum</a>
+        <a href="#/risk" data-route="risk">Risk landscape</a>
+        <a href="#/liquidity" data-route="liquidity">Liquidity</a>
+      </nav>
+      <button id="refreshBtn">New snapshot</button>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="app">Loading…</main>
+<footer>
+  <div class="wrap">
+    <div><strong>Data by CoinGecko</strong> — every figure names its endpoint; mint/freeze authority ground truth via Solana JSON-RPC.</div>
+    <div id="footMeta" style="margin-top:6px"></div>
+    <div style="margin-top:6px">Pulse is a research analytics tool built for the Long Tail hackathon. Aggregates describe the sampled market; they are not financial advice.</div>
+  </div>
+</footer>
+<script>
+const app = document.getElementById("app");
+let STATE = null;
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const usd = (v) => v === null || v === undefined ? "—" : Math.abs(v) >= 1e9 ? "$" + (v/1e9).toFixed(2) + "B" : Math.abs(v) >= 1e6 ? "$" + (v/1e6).toFixed(2) + "M" : Math.abs(v) >= 1e3 ? "$" + (v/1e3).toFixed(1) + "k" : "$" + v.toFixed(0);
+const pct = (v, d=1) => v === null || v === undefined ? "—" : v.toFixed(d) + "%";
+const spct = (v, d=1) => v === null || v === undefined ? "—" : (v > 0 ? "+" : "") + v.toFixed(d) + "%";
+const cls = (v) => v === null || v === undefined ? "" : v >= 0 ? "pos" : "neg";
+const srcLine = (s) => `<div class="src">Source: ${esc(s)}</div>`;
+const when = (iso) => iso ? new Date(iso).toLocaleString("en-GB", {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : "—";
+
+function barRow(label, value, max, color, right) {
+  const w = max > 0 ? Math.max(1, Math.min(100, (value / max) * 100)) : 0;
+  return `<tr><td style="width:38%">${esc(label)}</td><td style="width:32%"><div class="bar"><i style="width:${w}%;background:${color}"></i></div></td><td>${right}</td></tr>`;
+}
+
+function barChart(title, rows, note, source) {
+  // rows: [{label, value, color, right}]
+  const max = Math.max(...rows.map(r => Math.abs(r.value)), 0.0001);
+  return `<div class="chart"><h3>${esc(title)}</h3>${note ? `<div class="legend">${esc(note)}</div>` : ""}
+    <table style="margin-top:10px">${rows.map(r => barRow(r.label, Math.abs(r.value), max, r.color, r.right)).join("")}</table>
+    ${srcLine(source)}</div>`;
+}
+
+function columnChart(title, buckets, note, source) {
+  const w = 1040, h = 220, pad = 30;
+  const max = Math.max(...buckets.map(b => b.count), 1);
+  const bw = (w - pad * 2) / Math.max(buckets.length, 1);
+  const bars = buckets.map((b, i) => {
+    const bh = (b.count / max) * (h - 60);
+    const x = pad + i * bw + 3, y = h - 30 - bh;
+    const label = b.bucketStart ? new Date(b.bucketStart).toLocaleTimeString("en-GB", {hour:"2-digit",minute:"2-digit"}) : b.label;
+    return `<rect x="${x}" y="${y}" width="${bw - 6}" height="${bh}" rx="3" fill="var(--accent)"></rect>
+      <text x="${x + (bw - 6) / 2}" y="${y - 5}" fill="var(--text)" font-size="11" text-anchor="middle">${b.count}</text>
+      <text x="${x + (bw - 6) / 2}" y="${h - 12}" fill="var(--muted)" font-size="10.5" text-anchor="middle">${esc(label)}</text>`;
+  }).join("");
+  return `<div class="chart"><h3>${esc(title)}</h3>${note ? `<div class="legend">${esc(note)}</div>` : ""}
+    <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;margin-top:8px">${bars}</svg>${srcLine(source)}</div>`;
+}
+
+function donut(title, parts, centerLabel, source) {
+  // parts: [{label, value, color}]
+  const total = parts.reduce((s, p) => s + p.value, 0) || 1;
+  const r = 70, c = 2 * Math.PI * r;
+  let acc = 0;
+  const segs = parts.map(p => {
+    const frac = p.value / total;
+    const seg = `<circle cx="90" cy="90" r="${r}" fill="none" stroke="${p.color}" stroke-width="26"
+      stroke-dasharray="${frac * c} ${c}" stroke-dashoffset="${-acc * c}" transform="rotate(-90 90 90)"></circle>`;
+    acc += frac;
+    return seg;
+  }).join("");
+  const legend = parts.map(p => `<div><span class="pill" style="border-color:${p.color};color:${p.color}">●</span> ${esc(p.label)} — <strong>${p.value}</strong> (${(p.value / total * 100).toFixed(0)}%)</div>`).join("");
+  return `<div class="chart"><h3>${esc(title)}</h3><div class="donutrow">
+    <svg viewBox="0 0 180 180" style="width:180px;height:180px">${segs}
+      <text x="90" y="86" fill="var(--text)" font-size="17" font-weight="700" text-anchor="middle">${esc(centerLabel)}</text>
+      <text x="90" y="106" fill="var(--muted)" font-size="11" text-anchor="middle">sampled tokens</text></svg>
+    <div>${legend}</div></div>${srcLine(source)}</div>`;
+}
+
+function sparkline(history, key, label, format) {
+  const vals = history.map(h => h[key]).filter(v => v !== null && v !== undefined);
+  if (vals.length < 2) return "";
+  const w = 320, h = 64, min = Math.min(...vals), max = Math.max(...vals), span = (max - min) || 1;
+  const pts = vals.map((v, i) => `${(i / (vals.length - 1)) * (w - 8) + 4},${h - 8 - ((v - min) / span) * (h - 20)}`).join(" ");
+  return `<div class="card"><h3>${esc(label)} — snapshot history</h3>
+    <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2"/></svg>
+    <div class="sub">latest ${esc(format(vals[vals.length - 1]))} · ${vals.length} snapshots</div></div>`;
+}
+
+function renderOverview(s) {
+  const r = s.rotation, f = s.launchFlow, k = s.risk, c = s.concentration;
+  const cards = `
+  <div class="grid">
+    <div class="card"><h3>SOL price</h3><div class="big">${usd(s.solPriceUsd)}</div><div class="sub">snapshot ${when(s.at)} · ${(s.durationMs/1000).toFixed(1)}s</div></div>
+    <div class="card"><h3>Launch pace</h3><div class="big">≈${f.launchesPerHour !== null ? Math.round(f.launchesPerHour).toLocaleString("en-US") : "—"}/h</div><div class="sub">${f.sampledPools} pools over ${f.windowMinutes?.toFixed(0)} min</div></div>
+    <div class="card"><h3>Category breadth</h3><div class="big">${pct(r.breadthUpPct, 0)}</div><div class="sub">of ${r.rankedCategories} categories up in 24h</div></div>
+    <div class="card"><h3>Mint authority active</h3><div class="big ${k.mintActivePct > 50 ? "neg" : ""}">${pct(k.mintActivePct, 0)}</div><div class="sub">of ${k.mintReadable} readable sampled mints</div></div>
+    <div class="card"><h3>Tracked 24h volume</h3><div class="big">${usd(c.totalVolume24hUsd)}</div><div class="sub">top 10 pools = ${pct(c.top10VolumeSharePct, 0)}</div></div>
+  </div>`;
+  const insights = `<h2>What the numbers mean</h2>` + s.insights.map(i =>
+    `<div class="insight"><h4>${esc(i.title)}</h4><p>${esc(i.body)}</p>${srcLine(i.source)}</div>`).join("");
+  const top = s.momentum.slice(0, 5);
+  const mom = `<h2>Momentum leaders <span class="sub">(full board under Momentum)</span></h2>
+    <table><tr><th>Pool</th><th>1h</th><th>24h</th><th>Volume pace</th><th>Buy share</th><th>24h volume</th></tr>
+    ${top.map(m => `<tr><td>${esc(m.poolName)}</td><td class="${cls(m.priceChange1hPct)}">${spct(m.priceChange1hPct)}</td><td class="${cls(m.priceChange24hPct)}">${spct(m.priceChange24hPct)}</td><td>${m.volumePace !== null ? m.volumePace.toFixed(2) + "×" : "—"}</td><td>${pct(m.buyShare !== null ? m.buyShare * 100 : null, 0)}</td><td>${usd(m.volume24hUsd)}</td></tr>`).join("")}</table>
+    ${srcLine(s.momentum[0]?.source ?? "")}`;
+  const hist = STATE.history.length > 1 ? `<h2>Snapshot history</h2><div class="grid">
+    ${sparkline(STATE.history, "launchesPerHour", "Launch pace", v => "≈" + Math.round(v) + "/h")}
+    ${sparkline(STATE.history, "mintActivePct", "Mint authority active", v => v.toFixed(0) + "%")}
+    ${sparkline(STATE.history, "categoryBreadthUpPct", "Category breadth", v => v.toFixed(0) + "%")}
+    ${sparkline(STATE.history, "top10VolumeSharePct", "Top-10 volume share", v => v.toFixed(0) + "%")}
+  </div>` : "";
+  return cards + insights + mom + hist;
+}
+
+function renderRotation(s) {
+  const r = s.rotation;
+  const gRows = r.gainers.map(g => ({ label: g.categoryName, value: g.marketCapChange24hPct ?? 0, color: "var(--good)",
+    right: `<span class="pos">${spct(g.marketCapChange24hPct, 2)}</span> · vol ${usd(g.volume24hUsd)} · mcap ${usd(g.marketCapUsd)}` }));
+  const lRows = r.losers.map(g => ({ label: g.categoryName, value: g.marketCapChange24hPct ?? 0, color: "var(--bad)",
+    right: `<span class="neg">${spct(g.marketCapChange24hPct, 2)}</span> · vol ${usd(g.volume24hUsd)} · mcap ${usd(g.marketCapUsd)}` }));
+  const sol = r.solanaCategories.length ? `<h2>Solana categories</h2>
+    <table><tr><th>Category</th><th>24h change</th><th>Market cap</th><th>24h volume</th><th>Top coins</th></tr>
+    ${r.solanaCategories.map(c => `<tr><td>${esc(c.categoryName)}</td><td class="${cls(c.marketCapChange24hPct)}">${spct(c.marketCapChange24hPct, 2)}</td><td>${usd(c.marketCapUsd)}</td><td>${usd(c.volume24hUsd)}</td><td class="mono">${esc(c.topCoins.join(", "))}</td></tr>`).join("")}</table>
+    ${srcLine(r.source)}` : "";
+  return `<div class="grid">
+      <div class="card"><h3>Categories tracked</h3><div class="big">${r.trackedCategories}</div><div class="sub">${r.rankedCategories} with 24h change data</div></div>
+      <div class="card"><h3>Breadth</h3><div class="big">${pct(r.breadthUpPct, 0)} up</div><div class="sub">median category ${spct(r.medianChange24hPct, 2)}</div></div>
+      <div class="card"><h3>Category volume (24h)</h3><div class="big">${usd(r.totalVolume24hUsd)}</div><div class="sub">summed across categories (overlaps double-count)</div></div>
+    </div>
+    <div class="twocol">
+      <div>${barChart("Top 10 gainers (24h market-cap change)", gRows, `Categories with market cap ≥ ${usd(r.marketCapFloorUsd)} and 24h volume ≥ $1M only — dust and thin-book artifacts excluded from ranking.`, r.source)}</div>
+      <div>${barChart("Top 10 losers (24h market-cap change)", lRows, "Same floors. Rotation is relative: read gainers against losers, not in isolation.", r.source)}</div>
+    </div>${sol}
+    <div class="note">How to read this: a category rising on heavy volume while breadth is narrow means money is rotating into a narrative, not lifting the whole market. Volume next to each move separates real rotation from thin-book noise. Data by CoinGecko.</div>`;
+}
+
+function renderLaunches(s) {
+  const f = s.launchFlow, co = s.cohorts;
+  const fdvRows = f.fdvBuckets.map(b => ({ label: b.label, value: b.count, color: "var(--accent2)", right: `${b.count} pools (${pct(f.sampledPools ? b.count / f.sampledPools * 100 : null, 0)})` }));
+  const liqRows = f.liquidityBuckets.map(b => ({ label: b.label, value: b.count, color: "var(--accent)", right: `${b.count} pools` }));
+  return `<div class="grid">
+      <div class="card"><h3>Launch pace</h3><div class="big">≈${f.launchesPerHour !== null ? Math.round(f.launchesPerHour).toLocaleString("en-US") : "—"}/h</div><div class="sub">measured: ${f.sampledPools} pools, ${when(f.windowStart)} → ${when(f.windowEnd)}</div></div>
+      <div class="card"><h3>Median new-pool liquidity</h3><div class="big">${usd(f.medianLiquidityUsd)}</div><div class="sub">${pct(f.shareLiquidityUnder1kPct, 0)} under $1k</div></div>
+      <div class="card"><h3>Median new-pool FDV</h3><div class="big">${usd(f.medianFdvUsd)}</div><div class="sub">fully diluted value at launch</div></div>
+    </div>
+    ${columnChart(`Launches per ${f.bucketMinutes} minute${f.bucketMinutes > 1 ? "s" : ""} (sampled window)`, f.buckets5m, `Each bar counts pools created in that ${f.bucketMinutes}-minute slice of the sampled window.`, f.source)}
+    <div class="twocol">
+      <div>${barChart("New-pool FDV distribution", fdvRows, "FDV at first indexing — the overwhelming majority of launches start under $10k FDV.", f.source)}</div>
+      <div>${barChart("New-pool liquidity distribution", liqRows, "Reserve in USD at first indexing. Thin liquidity is the default state of a fresh launch.", f.source)}</div>
+    </div>
+    <h2>Cohort comparison: fresh vs survivors</h2>
+    <table><tr><th>Cohort</th><th>Sampled pools</th><th>Median liquidity</th><th>Median FDV</th></tr>
+      <tr><td>${esc(co.fresh.label)}</td><td>${co.fresh.sampled}</td><td>${usd(co.fresh.medianLiquidityUsd)}</td><td>${usd(co.fresh.medianFdvUsd)}</td></tr>
+      <tr><td>${esc(co.survivors.label)} (≥${usd(co.survivors.minReserveUsd)})</td><td>${co.survivors.sampled}</td><td>${usd(co.survivors.medianLiquidityUsd)}</td><td>${usd(co.survivors.medianFdvUsd)}</td></tr>
+    </table>${srcLine(co.source)}
+    <div class="note">${esc(co.note)} Data by CoinGecko.</div>`;
+}
+
+function renderMomentum(s) {
+  const rows = s.momentum.map(m => `<tr>
+    <td>${esc(m.poolName)}<div class="src">${esc(m.poolAddress.slice(0, 12))}…</div></td>
+    <td class="${cls(m.priceChange1hPct)}">${spct(m.priceChange1hPct)}</td>
+    <td class="${cls(m.priceChange24hPct)}">${spct(m.priceChange24hPct)}</td>
+    <td>${m.volumePace !== null ? m.volumePace.toFixed(2) + "×" : "—"}</td>
+    <td>${pct(m.buyShare !== null ? m.buyShare * 100 : null, 0)}</td>
+    <td>${usd(m.volume1hUsd)}</td><td>${usd(m.volume24hUsd)}</td><td>${usd(m.liquidityUsd)}</td></tr>`).join("");
+  const paceRows = s.momentum.slice(0, 10).map(m => ({ label: m.poolName, value: m.volumePace ?? 0,
+    color: (m.volumePace ?? 0) >= 1 ? "var(--good)" : "var(--warn)",
+    right: `${m.volumePace !== null ? m.volumePace.toFixed(2) + "×" : "—"} pace · 1h ${spct(m.priceChange1hPct)}` }));
+  return `<div class="note" style="margin-bottom:14px"><strong>Volume pace</strong> = (1h volume × 24) ÷ 24h volume. Above 1× the last hour is trading hotter than the day's average hour; combined with buy share above 50% it marks fresh demand rather than churn. Board is ranked by excess hourly volume in dollars (1h volume minus the day's average hour), so a pool surging real money outranks a dust pool with a freak multiple.</div>
+    ${barChart("Volume pace leaders", paceRows, "Trending pools ranked by excess hourly volume; pace shown per pool.", s.momentum[0]?.source ?? "")}
+    <table><tr><th>Pool</th><th>1h</th><th>24h</th><th>Pace</th><th>Buy share</th><th>1h volume</th><th>24h volume</th><th>Liquidity</th></tr>${rows}</table>
+    ${srcLine(s.momentum[0]?.source ?? "")}`;
+}
+
+function renderRisk(s) {
+  const k = s.risk;
+  const mintReadable = k.mintReadable;
+  const mintActive = Math.round((k.mintActivePct ?? 0) / 100 * mintReadable);
+  const donutParts = [
+    { label: "Mint authority active (can inflate supply)", value: mintActive, color: "var(--crit)" },
+    { label: "Mint authority revoked", value: Math.max(0, mintReadable - mintActive), color: "var(--good)" },
+    { label: "Unreadable via RPC", value: Math.max(0, k.sampled - mintReadable), color: "var(--warn)" },
+  ];
+  const top10Rows = k.top10Buckets.map(b => ({ label: `Top-10 holders ${b.label}`, value: b.count, color: "var(--accent2)", right: `${b.count} tokens` }));
+  const stratumCard = (label, st) => `<div class="card"><h3>${esc(label)}</h3>
+    <div class="big">${pct(st.mintActivePct, 0)} <span class="sub">mint active</span></div>
+    <div class="sub">${st.sampled} sampled · freeze active ${pct(st.freezeActivePct, 0)} · median top-10 ${pct(st.medianTop10Pct)} (${st.top10Known}/${st.sampled} readable) · median liquidity ${usd(st.medianLiquidityUsd)}</div></div>`;
+  const entries = k.entries.map(e => `<tr>
+    <td>${esc(e.symbol ?? "?")}<div class="src mono">${esc(e.tokenAddress.slice(0, 14))}…</div></td>
+    <td><span class="pill">${esc(e.stratum)}</span></td>
+    <td>${esc(e.poolName)}</td>
+    <td>${e.mintAuthorityActive === null ? '<span class="pill unk">unknown</span>' : e.mintAuthorityActive ? '<span class="pill on">active</span>' : '<span class="pill off">revoked</span>'}</td>
+    <td>${e.freezeAuthorityActive === null ? '<span class="pill unk">unknown</span>' : e.freezeAuthorityActive ? '<span class="pill on">active</span>' : '<span class="pill off">revoked</span>'}</td>
+    <td>${pct(e.top10Pct)}</td><td>${usd(e.liquidityUsd)}</td><td>${e.gtScore !== null ? e.gtScore.toFixed(0) : "—"}</td></tr>`).join("");
+  return `<div class="grid">
+      <div class="card"><h3>Sampled tokens</h3><div class="big">${k.sampled}</div><div class="sub">newest launches + 24–72h survivors</div></div>
+      <div class="card"><h3>Mint authority active</h3><div class="big">${pct(k.mintActivePct, 0)}</div><div class="sub">${mintActive} of ${mintReadable} readable mints</div></div>
+      <div class="card"><h3>Freeze authority active</h3><div class="big">${pct(k.freezeActivePct, 0)}</div><div class="sub">can freeze holder accounts</div></div>
+      <div class="card"><h3>Median top-10 share</h3><div class="big">${pct(k.medianTop10Pct)}</div><div class="sub">known for ${k.top10Known}/${k.sampled} (LP positions excluded)</div></div>
+    </div>
+    <div class="twocol" style="margin-bottom:14px">
+      ${stratumCard("Fresh launches (newest pools)", k.byStratum.fresh)}
+      ${stratumCard("Seasoned survivors (24–72h, ≥$10k liquidity)", k.byStratum.seasoned)}
+    </div>
+    <div class="twocol">
+      <div>${donut("Mint authority status (Solana RPC ground truth)", donutParts, String(k.sampled), k.source)}</div>
+      <div>${barChart("Top-10 holder concentration buckets", top10Rows, "Share of supply held by the 10 largest non-LP wallets. Above 50% a handful of wallets can crash the price.", k.source)}</div>
+    </div>
+    <h2>Sample detail</h2>
+    <table><tr><th>Token</th><th>Stratum</th><th>Pool</th><th>Mint auth</th><th>Freeze auth</th><th>Top-10</th><th>Liquidity</th><th>GT score</th></tr>${entries}</table>
+    ${srcLine(k.source)}
+    <div class="note">Mint/freeze status is read from the mint account itself via Solana JSON-RPC getAccountInfo — the same check a wallet makes, independent of any aggregator. Holder concentration comes from CoinGecko top_holders with LP-labeled pool positions excluded, falling back to RPC getTokenLargestAccounts. Holder indexing lags token age: minutes-old launches return no holder rows, which is why the sample pairs fresh launches with 24–72h survivors and reports fresh concentration as unknown. Data by CoinGecko.</div>`;
+}
+
+function renderLiquidity(s) {
+  const c = s.concentration;
+  const dexRows = c.dexShare.map(d => ({ label: d.dexId, value: d.volumeSharePct ?? 0, color: "var(--accent)",
+    right: `${pct(d.volumeSharePct)} of volume · ${d.pools} pools · ${pct(d.liquiditySharePct)} of liquidity` }));
+  const topRows = c.topPools.map(p => `<tr><td>${esc(p.poolName)}</td><td>${usd(p.volume24hUsd)}</td><td>${pct(p.volumeSharePct)}</td><td>${usd(p.liquidityUsd)}</td></tr>`).join("");
+  return `<div class="grid">
+      <div class="card"><h3>Tracked pools</h3><div class="big">${c.trackedPools}</div><div class="sub">trending + new, deepest pool per token</div></div>
+      <div class="card"><h3>Tracked 24h volume</h3><div class="big">${usd(c.totalVolume24hUsd)}</div><div class="sub">top 5 = ${pct(c.top5VolumeSharePct, 0)} · top 10 = ${pct(c.top10VolumeSharePct, 0)}</div></div>
+      <div class="card"><h3>Tracked liquidity</h3><div class="big">${usd(c.totalLiquidityUsd)}</div><div class="sub">top 10 pools hold ${pct(c.top10LiquiditySharePct, 0)}</div></div>
+    </div>
+    ${barChart("Volume share by DEX", dexRows, "Share of tracked 24h volume and liquidity per DEX in the sampled universe.", c.source)}
+    <h2>Top pools by 24h volume</h2>
+    <table><tr><th>Pool</th><th>24h volume</th><th>Share</th><th>Liquidity</th></tr>${topRows}</table>
+    ${srcLine(c.source)}
+    <div class="note">Concentration is measured over Pulse's tracked universe (trending + newest pools), not every Solana pool — it answers "where is the action in the pools people are actually watching?" Data by CoinGecko.</div>`;
+}
+
+function render() {
+  if (!STATE || !STATE.snapshot) {
+    app.innerHTML = `<div class="card"><h3>No snapshot yet</h3><p>Run <code>npm run scan</code> or press “New snapshot”.</p></div>`;
+    return;
+  }
+  const s = STATE.snapshot;
+  document.getElementById("modeBadge").innerHTML = STATE.mode === "live"
+    ? `<span class="badge live">LIVE</span>` : `<span class="badge demo">DEMO DATA</span>`;
+  document.getElementById("footMeta").textContent =
+    `Snapshot #${STATE.snapshotCount} · ${when(s.at)} · ${s.demoData ? "demo data (recorded fixtures)" : "live CoinGecko Analyst API + Solana RPC"} · Data by CoinGecko`;
+  const route = (location.hash.replace("#/", "") || "").split("/")[0];
+  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("active", a.dataset.route === route));
+  const banner = s.demoData ? `<div class="note" style="margin-bottom:14px">Demo mode: figures come from recorded CoinGecko/RPC fixtures captured ${when(s.at)} and are labeled demo data. Set COINGECKO_API_KEY for live snapshots.</div>` : "";
+  if (route === "rotation") app.innerHTML = banner + renderRotation(s);
+  else if (route === "launches") app.innerHTML = banner + renderLaunches(s);
+  else if (route === "momentum") app.innerHTML = banner + renderMomentum(s);
+  else if (route === "risk") app.innerHTML = banner + renderRisk(s);
+  else if (route === "liquidity") app.innerHTML = banner + renderLiquidity(s);
+  else app.innerHTML = banner + renderOverview(s);
+}
+
+async function load() {
+  const res = await fetch("/api/state");
+  STATE = await res.json();
+  render();
+}
+
+document.getElementById("refreshBtn").addEventListener("click", async (e) => {
+  e.target.disabled = true;
+  e.target.textContent = "Snapshotting…";
+  try {
+    await fetch("/api/snapshot", { method: "POST" });
+    await load();
+  } finally {
+    e.target.disabled = false;
+    e.target.textContent = "New snapshot";
+  }
+});
+
+window.addEventListener("hashchange", render);
+load();
+setInterval(load, 60_000);
+</script>
+</body>
+</html>
