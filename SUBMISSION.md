@@ -1,6 +1,6 @@
 # Pulse — Solana Market Analytics — Superteam submission package
 
-Prepared 2026-12-11. Track: **Long Tail: Analytics, Data & Media with Coingecko Data**
+Prepared 2026-12-11, refreshed 2026-12-14 with the final live snapshot and demo video. Track: **Long Tail: Analytics, Data & Media with Coingecko Data**
 Listing: https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data/
 Deadline: **15 Dec 2026, 23:59 UTC (16 Dec 06:59 WIB)**. Results 22 Dec 2026.
 
@@ -13,12 +13,12 @@ Pulse — Solana Market Analytics
 
 **Pitch (2–3 sentences)**
 ```
-Solana launches roughly 2,300 new pools an hour and almost all of them are dust within a day, yet the market-wide questions — where is money rotating, how fast are launches coming, how dangerous is the fresh cohort, where is liquidity concentrated — still take five tabs to answer by hand. Pulse computes those answers from live CoinGecko data plus Solana RPC ground truth, refreshes them autonomously every 15 minutes, and writes plain-language insights where every figure is traceable to its endpoint. Unreadable inputs stay labeled unknown — no invented numbers.
+Solana launches roughly 1,900 new pools an hour and almost all of them are dust within a day, yet the market-wide questions — where is money rotating, how fast are launches coming, how dangerous is the fresh cohort, where is liquidity concentrated — still take five tabs to answer by hand. Pulse computes those answers from live CoinGecko data plus Solana RPC ground truth, refreshes them autonomously every 15 minutes, and writes plain-language insights where every figure is traceable to its endpoint. Unreadable inputs stay labeled unknown — no invented numbers.
 ```
 
 **What it does**
 ```
-- Category rotation: 24h market-cap moves across all ~785 CoinGecko categories, ranked with market-cap/volume floors, with market breadth and median move.
+- Category rotation: 24h market-cap moves across all 785 CoinGecko categories (369 ranked with 24h data in the 14 Dec snapshot), ranked with market-cap/volume floors, with market breadth and median move.
 - Launch flow: measured launch pace from paginated new_pools, FDV/liquidity distributions, and a fresh-vs-survivor cohort comparison via megafilter age bands.
 - Momentum board: trending pools ranked by excess hourly volume, with volume pace and buy share per pool.
 - Risk landscape: a two-stratum sample (newest launches + 24–72h survivors) — mint/freeze authority read directly from Solana RPC, top-10 holder concentration from CoinGecko top_holders (LP excluded). Fresh-launch concentration is reported as unknown because holder indexing lags token age.
@@ -36,15 +36,15 @@ CoinGecko data is the core of every view: /coins/categories for rotation; /oncha
 Pulse reads Solana mainnet directly via JSON-RPC: getAccountInfo parses mint/freeze authority ground truth for every risk-sample token, and getTokenLargestAccounts is the rate-limit-aware fallback for holder concentration. All market views are Solana-scoped (network id "solana"): pools, launches, cohorts, and concentration are computed over Solana DEX activity. The agent is research-only — it never signs transactions or moves funds.
 ```
 
-**Live verification (11 Dec 2026, Analyst key)**
+**Live verification (14 Dec 2026, Analyst key)**
 ```
-Three live snapshots ran end-to-end. Final snapshot (2026-12-11T01:08:41Z): 785 categories tracked (370 ranked, breadth 25.7%, top gainer Robinhood Chain Meme +197.7%); launch pace ≈2,338 pools/hour, median new-pool liquidity $1,327, 86% of sampled pools under $10k FDV; risk sample of 30 tokens with mint/freeze authority active for 0%; top-10 pools carry 84.4% of $32.03M tracked volume. 19/19 tests pass; screenshots in docs/screenshots/ were captured from a live run (LIVE badge).
+Live snapshots ran end-to-end on 11 and 14 Dec 2026. The 14 Dec 2026 snapshot in the demo video: 785 categories tracked (369 ranked, breadth 64% up, median category +0.54%, top gainer Quest-to-Earn +56.89%); launch pace ≈1,916 pools/hour (199 pools over ~6 minutes), median new-pool liquidity $1.3k, 87% of sampled pools under $10k FDV; risk sample of 30 tokens with mint/freeze authority active for 0% (Solana RPC) and median seasoned top-10 share 18.4%; top-10 pools carry 75% of $26.71M tracked 24h volume across 211 tracked pools; momentum leader ETCHY/SOL at 3.36x volume pace with 56% buy share. 19/19 tests pass (re-verified 14 Dec 2026); screenshots in docs/screenshots/ and docs/demo-video.mp4 were captured from that live snapshot (LIVE badge).
 ```
 
 **Links**
 ```
-- GitHub repo: https://github.com/Kyriell27/Solana-market-pulse  (public — created by the user; Pulse is pushed automatically once the repo exists and the token scope covers it)
-- Demo video (≤3 min): <paste YouTube/Loom/X link after uploading docs/demo-video.mp4>
+- GitHub repo: https://github.com/Kyriell27/Solana-market-pulse  (public, pushed 11 Dec 2026, refreshed 14 Dec 2026)
+- Demo video (2:23, ≤3 min): <PASTE VIDEO LINK HERE after uploading docs/demo-video.mp4>
 - Run it: npm install && npm run dev  → http://localhost:4174  (demo mode works with zero setup; live mode via .env, see README)
 ```
 
@@ -60,6 +60,7 @@ Three live snapshots ran end-to-end. Final snapshot (2026-12-11T01:08:41Z): 785 
 
 - [x] Built during the hackathon (11 Dec 2026), live-verified, 19/19 tests
 - [x] README: setup, `.env.example`, How CoinGecko API is used, How Solana is used, screenshots, attribution
-- [ ] Public GitHub repo pushed (waiting on repo creation + PAT scope — auto-push check installed)
-- [ ] Demo video produced (Mon 14 Dec job) and hosted by user
+- [x] Public GitHub repo pushed (Kyriell27/Solana-market-pulse)
+- [x] Demo video produced 14 Dec 2026 (docs/demo-video.mp4, live-snapshot figures)
+- [ ] Demo video hosted by user (YouTube/Loom/X) and link pasted above
 - [ ] Submitted on Superteam Earn

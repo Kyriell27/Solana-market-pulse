@@ -44,8 +44,9 @@ plain language with every figure traceable to its endpoint:
 
 ## Screenshots
 
-Captured from a live run on 11 Dec 2026 against the real CoinGecko Analyst
-API and Solana mainnet RPC (LIVE badge in the UI).
+Captured from a live snapshot on 14 Dec 2026 against the real CoinGecko
+Analyst API and Solana mainnet RPC (LIVE badge in the UI). The demo video
+(`docs/demo-video.mp4`, under 3 minutes) walks through that same snapshot.
 
 | Overview & insights | Category rotation |
 | --- | --- |
@@ -117,6 +118,14 @@ Three live snapshots were run end-to-end. The final one
   reports fresh concentration as unknown.
 - **Concentration**: 205 tracked pools, $32.03M tracked 24h volume; the
   top 10 pools carry 84.4% of it (WETH/SOL alone 19.7%).
+
+A fresh live snapshot on 14 Dec 2026 (the one in the demo video and
+screenshots) measured: 785 categories tracked, 369 ranked, breadth 64% up,
+Quest-to-Earn leading at +56.89%; launch pace ≈1,916 pools/hour (199 pools
+over ~6 minutes), median new-pool liquidity $1.3k, 87% of sampled pools
+under $10k FDV; risk sample of 30 tokens with mint/freeze authority active
+for 0% and median seasoned top-10 share 18.4%; top-10 pools carrying 75%
+of $26.71M tracked 24h volume across 211 tracked pools.
 
 Live-shape details the parsers handle: `top_holders` nests rows at
 `data.attributes.holders[]` with LP-labeled pool positions (excluded from
