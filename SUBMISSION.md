@@ -1,6 +1,6 @@
 # Pulse — Solana Market Analytics — Superteam submission package
 
-Prepared 2026-12-11, refreshed 2026-12-14 with the final live snapshot and demo video. Track: **Long Tail: Analytics, Data & Media with Coingecko Data**
+Prepared 2026-12-11, refreshed 2026-12-14 with the final live snapshot and demo video; fallback verification 2026-12-15 ~09:45 WIB: public profile still showed 1 Submission (Transit only), so Pulse was NOT yet submitted. Repo re-verified public/current (master 6c4502c), README complete, docs/demo-video.mp4 present (2:23), listing URL re-verified live. Remaining: user uploads the video (YouTube unlisted/Loom/X, viewable by anyone with the link), pastes the link below, and submits before the deadline. Track: **Long Tail: Analytics, Data & Media with Coingecko Data**
 Listing: https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data/
 Deadline: **15 Dec 2026, 23:59 UTC (16 Dec 06:59 WIB)**. Results 22 Dec 2026.
 
